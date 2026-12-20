@@ -4,14 +4,14 @@ Gemodde single APK van Bosch eBike Flow 1.39.2 (com.bosch.ebike.onebikeapp, vers
 
 ## Release
 
-Laatste release: **v1.39.2-r7** (zie Releases).
+Laatste release: **v1.39.2-r8** (zie Releases).
 
 | Asset | Package | Grootte | SHA-256 |
 |---|---|---|---|
-| `poc-v9-clone.apk` | `com.meneerkrabs.ebikepatch` | 99.538.016 | `d0281217888fd9419fad6499b99c9aa26cde9c39df029b8018681ee3665da104` |
-| `poc-v9-samepackage.apk` | `com.bosch.ebike.onebikeapp` | 99.521.632 | `5f02a818e548a1a2b9479646a0f27e00af9abf550ecd0c7cee9a506ddaf57982` |
+| `poc-v10-clone.apk` | `com.meneerkrabs.ebikepatch` | 99.587.226 | `cdeba0cfa193c52c2501f2d3bd0e4a48a65a61d5cfda9c48b90ca60903d7c532` |
+| `poc-v10-samepackage.apk` | `com.bosch.ebike.onebikeapp` | 99.587.226 | `3c47ea152959805b016366e00487f56c0bfc78b4c2950f2403dd3aa4a9ce5657` |
 
-Oudere releases: r2 (`flowplus-*-v2.apk`), r3 (`poc-v3-full-*.apk`), r4 (`poc-v5-*.apk`), r5 (`poc-v7-*.apk`), r6 (`poc-v8-*.apk`).
+Oudere releases: r2 (`flowplus-*-v2.apk`), r3 (`poc-v3-full-*.apk`), r4 (`poc-v5-*.apk`), r5 (`poc-v7-*.apk`), r6 (`poc-v8-*.apk`), r7 (`poc-v9-*.apk`).
 
 Installeren: `adb install <apk>` of het bestand op de telefoon openen.
 
@@ -23,6 +23,16 @@ Installeren: `adb install <apk>` of het bestand op de telefoon openen.
 4. **Privacy**: Adjust SDK niet geïnitialiseerd en gedeactiveerd, Firebase Analytics/Crashlytics/Performance en screen-tracking uit (ook na consent), Mapbox turnstile/performance-telemetrie uit, productielogloglevel `WARN`.
 5. **Displayconfiguratie**: de wettelijke restrictie "snelheid en vermogensindicatie op minstens één scherm" is verwijderd door `androidx.tracing.Trace.getTotalNbrSpeedSnailTiles` altijd 3 te laten teruggeven; de laatste SpeedSnail-tegel/scherm kan nu worden gewijzigd of verwijderd en de SaveRestricted/DeleteRestricted-dialogen verschijnen niet meer. Niet op de fiets getest of de displayfirmware zo'n configuratie accepteert.
 6. **Crashfix Navigatie + dealer zoeken**: de oude universal clone-APK had `resources.arsc` nog op package `com.bosch.ebike.onebikeapp` terwijl het manifest `com.meneerkrabs.ebikepatch` was. Mapbox zoekt `mapbox_access_token` op via package-naam, kreeg een lege token en wierp `MapboxConfigurationException` bij het maken van een `MapView` (Navigatie-tab en dealerkaart). De nieuwe buildeerst de originele splits mergen (APKEditor), dan met apktool decoderen/renamen/rebouwen, zodat `resources.arsc` gelijk is aan het manifest. Op de Android 15 arm64-emulator geverifieerd: geen "Access token is still empty" en geen `MapboxConfigurationException` meer.
+
+## Aanvullingen in r8 (v10: spellen, teletekst, morse, dashboard, Signal/WhatsApp, Home Assistant)
+
+- **Spellen**: Tetris (10×16, SRS, 194 tests), Pac-Man (15×6, 2216 checks), Chrome-Dino-runner (263 checks) en Snake (1424 checks) in de picker onder "Spellen"; `FlowContentReceiver` (classes8.dex) draait de spellus op een HandlerThread en stuurt elke tick een 6×15-tegel via `com.bosch.ebike.P200_TILE` (l0..l5, standaard tileId 63501). Besturing via `BikeButtonBridge` (`RemoteControl.buttonEvent` 8258 → `BIKE_BUTTON`-broadcast, PLUS/MINUS/ENTER/MODE, plus dynamische knopcontrole 8370) en via de picker-knoppen; testactie `com.bosch.ebike.P200_FAKE_BUTTON`.
+- **Teletekst**: `TeletekstEngine` haalt `teletekst-data.nos.nl/json?p=<pagina>` op, decodeert 25×40 en herverpakt naar stukjes van 6×15; picker-sectie "Teletekst" met pagina, vorige/volgende pagina en stuk (861+ tests).
+- **Morse licht**: `MorseEngine` (tijdlijn in ms, 1116 asserts) en `FlowContentReceiver` schakelt de drive-unitlamp via `MessageBus.driveUnit.bikeLight` (adres 6172, `BooleanMessage` write via `WritableDataPoint.write-WPwdCS8$default`) met stop/herstel; picker-sectie "Morse licht" (tekst, eenheid 60..2000 ms, SOS, stop).
+- **Dashboard**: 1s-tegel met tijd, datum, telefoonaccu en laatst gekozen spel.
+- **WhatsApp & Signal**: `FlowMediaService` leest berichten van `com.whatsapp`, `com.whatsapp.w4b` en `org.thoughtcrime.securesms`, toont afzender+bericht als alert met "Antwoord"/"OK", en stuurt het standaardantwoord (`reply_text`) via RemoteInput/PendingIntent terug; schakelaar en antwoordtekst in picker-sectie "Berichten".
+- **Home Assistant**: webhook-URL in `p200_ha_prefs`, picker-sectie "Home Assistant" (URL, events-schakelaar, testknop); `FlowContentReceiver` POST JSON `{"event":"…","source":"bosch-ebike-flow-mod"}` naar de webhook (5s timeout).
+- Emulator: nieuwe picker-secties zichtbaar; Snake start/stop, dashboard, Teletekst pagina 100 (9 stukken), fake PLUS-knop en morse-test E draaiden zonder crash; 0 FATAL EXCEPTION. Echte fietschecks (BLE, knoppen, weergave, lamp bij 6172, RemoteInput-antwoord) staan nog open.
 
 ## Aanpassing in r7 (v9)
 
