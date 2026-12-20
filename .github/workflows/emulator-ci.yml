@@ -12,7 +12,7 @@ on:
       asset_name:
         description: 'Preferred APK asset name in the release'
         required: false
-        default: 'poc-v13-clone.apk'
+        default: 'poc-v14-clone.apk'
   schedule:
     - cron: '17 4 * * 2'
   push:
@@ -52,7 +52,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ github.event.inputs.release_tag || 'latest' }}
-          ASSET_NAME: ${{ github.event.inputs.asset_name || 'poc-v13-clone.apk' }}
+          ASSET_NAME: ${{ github.event.inputs.asset_name || 'poc-v14-clone.apk' }}
         run: |
           set -euo pipefail
           mkdir -p ci-apk
