@@ -8,8 +8,8 @@ Laatste release: **v1.39.2-r2** (zie Releases).
 
 | Asset | Package | Grootte | SHA-256 |
 |---|---|---|---|
-| `flowplus-clone-v2.apk` (release-naam `Bosch-eBike-Flow-1.39.2-flowplus-clone.apk`) | `com.meneerkrabs.ebikepatch` | 99.472.409 | `72d0d6edfe809446b78cc148f925c7a2f381b956dd152bdecabe9a560ec4b2a8` |
-| `flowplus-samepackage-v2.apk` (release-naam `Bosch-eBike-Flow-1.39.2-flowplus-samepackage.apk`) | `com.bosch.ebike.onebikeapp` | 99.472.409 | `ff3544e1c6930c31a7221e018f67af4faf2990ecd541c20abc04565d1c893da4` |
+| `flowplus-clone-v2.apk` (lokaal: `Bosch-eBike-Flow-1.39.2-flowplus-clone.apk`) | `com.meneerkrabs.ebikepatch` | 99.472.409 | `72d0d6edfe809446b78cc148f925c7a2f381b956dd152bdecabe9a560ec4b2a8` |
+| `flowplus-samepackage-v2.apk` (lokaal: `Bosch-eBike-Flow-1.39.2-flowplus-samepackage.apk`) | `com.bosch.ebike.onebikeapp` | 99.472.409 | `ff3544e1c6930c31a7221e018f67af4faf2990ecd541c20abc04565d1c893da4` |
 
 Installeren: `adb install <apk>` of het bestand op de telefoon openen.
 
