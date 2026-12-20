@@ -4,12 +4,14 @@ Gemodde single APK van Bosch eBike Flow 1.39.2 (com.bosch.ebike.onebikeapp, vers
 
 ## Release
 
-Laatste release: **v1.39.2-r2** (zie Releases).
+Laatste release: **v1.39.2-r5** (zie Releases).
 
 | Asset | Package | Grootte | SHA-256 |
 |---|---|---|---|
-| `flowplus-clone-v2.apk` (lokaal: `Bosch-eBike-Flow-1.39.2-flowplus-clone.apk`) | `com.meneerkrabs.ebikepatch` | 99.472.409 | `72d0d6edfe809446b78cc148f925c7a2f381b956dd152bdecabe9a560ec4b2a8` |
-| `flowplus-samepackage-v2.apk` (lokaal: `Bosch-eBike-Flow-1.39.2-flowplus-samepackage.apk`) | `com.bosch.ebike.onebikeapp` | 99.472.409 | `ff3544e1c6930c31a7221e018f67af4faf2990ecd541c20abc04565d1c893da4` |
+| `poc-v7-clone.apk` | `com.meneerkrabs.ebikepatch` | 99.521.574 | `145ac431c03c383980a7e2c66454e0d6b350ec05957e69e50e66827cf549760b` |
+| `poc-v7-samepackage.apk` | `com.bosch.ebike.onebikeapp` | 99.505.190 | `ace7cc7fa3b17d9625930814f3f4b63e4496b04acc77aca65c1ebff18bf5ee9c` |
+
+Oudere releases: r2 (`flowplus-*-v2.apk`, Flow+ + extras), r3 (`poc-v3-full-*.apk`, display/tone PoC + picker + lock-hook), r4 (`poc-v5-*.apk`, profiel-ingang + fietsantwoord-diagnostiek).
 
 Installeren: `adb install <apk>` of het bestand op de telefoon openen.
 
@@ -21,6 +23,15 @@ Installeren: `adb install <apk>` of het bestand op de telefoon openen.
 4. **Privacy**: Adjust SDK niet geïnitialiseerd en gedeactiveerd, Firebase Analytics/Crashlytics/Performance en screen-tracking uit (ook na consent), Mapbox turnstile/performance-telemetrie uit, productielogloglevel `WARN`.
 5. **Displayconfiguratie**: de wettelijke restrictie "snelheid en vermogensindicatie op minstens één scherm" is verwijderd door `androidx.tracing.Trace.getTotalNbrSpeedSnailTiles` altijd 3 te laten teruggeven; de laatste SpeedSnail-tegel/scherm kan nu worden gewijzigd of verwijderd en de SaveRestricted/DeleteRestricted-dialogen verschijnen niet meer. Niet op de fiets getest of de displayfirmware zo'n configuratie accepteert.
 6. **Crashfix Navigatie + dealer zoeken**: de oude universal clone-APK had `resources.arsc` nog op package `com.bosch.ebike.onebikeapp` terwijl het manifest `com.meneerkrabs.ebikepatch` was. Mapbox zoekt `mapbox_access_token` op via package-naam, kreeg een lege token en wierp `MapboxConfigurationException` bij het maken van een `MapView` (Navigatie-tab en dealerkaart). De nieuwe buildeerst de originele splits mergen (APKEditor), dan met apktool decoderen/renamen/rebouwen, zodat `resources.arsc` gelijk is aan het manifest. Op de Android 15 arm64-emulator geverifieerd: geen "Access token is still empty" en geen `MapboxConfigurationException` meer.
+
+## Aanvullingen in r3 t/m r5 (Purion 200 PoC)
+
+- **Displaytekst/pijlen** (`P200Poc`): L1 `MobileApp.navigationAdvice` (icoon 38 rechts, 44 links, 68 rechtdoor, 59 U-turn), L2 `GenericText` (8842), L3 `FeatureStreamingTileContent` (8380), capability-probe 8374; `NavNotificationListener` leest Google Maps/Organic Maps/OsmAnd-meldingen.
+- **Custom buzzermelodie-PoC**: `P200ToneReceiver` stuurt `PlaySound{pattern=CUSTOM, customPattern=Tones}` naar `RemoteControl.playSound` (8841), max 10 tonen; preset `starwars7`. Diagnostiek toont het echte antwoord van de fiets en kan ook ingebouwde patronen en drive-unit `SoundRequest` (4249) testen.
+- **Geluiden-picker**: in-app rij **"Flow geluiden"** onder Flow → Profiel → "Service & contact" (plus los launcher-icoon) met presets (Star Wars-fanfare, Imperial March, keygen-arpeggio's, jingles), Test/Stop, eigen-noten-editor (Hz/ms) en "Speel bij vergrendelen"; lock-hook in `DefaultUnlockService$propagateUnlockResultOnSystemUnlocked$3`.
+- **Verbindingsdiagnostiek**: picker toont `Verbinding: pkg=… pid=… linkUp=…` uit `BluetoothGateway.isLinkUp()` en of de originele Play-app draait.
+- **L4 FeatureStreamingAlert** (v7): broadcast `com.bosch.ebike.P200_ALERT` en picker-knop "Test popup (FeatureStreamingAlert)" bouwen via Koin `BhuAlertRegistrar.show(...)` een banner/popup met korte/lange tekst, icoon, timeout en hide (timeout 0), ids vanaf 777001. Zie `docs/external-protocol-notes.md` voor de onderbouwing.
+- **On-bike observaties**: drive-unit `SoundRequest` UNLOCK/LOCK gaf `FAIL DENIED`; `NO_ROUTE_FOUND` als de app geen actieve BLE-link heeft. Zie `docs/external-protocol-notes.md`.
 
 ## Wat niet werkt of niet is opgenomen
 
