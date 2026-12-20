@@ -4,14 +4,14 @@ Gemodde single APK van Bosch eBike Flow 1.39.2 (com.bosch.ebike.onebikeapp, vers
 
 ## Release
 
-Laatste release: **v1.39.2-r5** (zie Releases).
+Laatste release: **v1.39.2-r6** (zie Releases).
 
 | Asset | Package | Grootte | SHA-256 |
 |---|---|---|---|
-| `poc-v7-clone.apk` | `com.meneerkrabs.ebikepatch` | 99.521.574 | `145ac431c03c383980a7e2c66454e0d6b350ec05957e69e50e66827cf549760b` |
-| `poc-v7-samepackage.apk` | `com.bosch.ebike.onebikeapp` | 99.505.190 | `ace7cc7fa3b17d9625930814f3f4b63e4496b04acc77aca65c1ebff18bf5ee9c` |
+| `poc-v8-clone.apk` | `com.meneerkrabs.ebikepatch` | 99.538.016 | `011f1492d56fce476a8baf804ab3d07618fb729cdf1f260dee3ed65cf8f3769c` |
+| `poc-v8-samepackage.apk` | `com.bosch.ebike.onebikeapp` | 99.521.632 | `9d0400c552fb5fe86d1e1f8e3571a6c3d57f8ce05fc401820b5acb070be44494` |
 
-Oudere releases: r2 (`flowplus-*-v2.apk`, Flow+ + extras), r3 (`poc-v3-full-*.apk`, display/tone PoC + picker + lock-hook), r4 (`poc-v5-*.apk`, profiel-ingang + fietsantwoord-diagnostiek).
+Oudere releases: r2 (`flowplus-*-v2.apk`), r3 (`poc-v3-full-*.apk`), r4 (`poc-v5-*.apk`), r5 (`poc-v7-*.apk`).
 
 Installeren: `adb install <apk>` of het bestand op de telefoon openen.
 
@@ -23,6 +23,15 @@ Installeren: `adb install <apk>` of het bestand op de telefoon openen.
 4. **Privacy**: Adjust SDK niet geïnitialiseerd en gedeactiveerd, Firebase Analytics/Crashlytics/Performance en screen-tracking uit (ook na consent), Mapbox turnstile/performance-telemetrie uit, productielogloglevel `WARN`.
 5. **Displayconfiguratie**: de wettelijke restrictie "snelheid en vermogensindicatie op minstens één scherm" is verwijderd door `androidx.tracing.Trace.getTotalNbrSpeedSnailTiles` altijd 3 te laten teruggeven; de laatste SpeedSnail-tegel/scherm kan nu worden gewijzigd of verwijderd en de SaveRestricted/DeleteRestricted-dialogen verschijnen niet meer. Niet op de fiets getest of de displayfirmware zo'n configuratie accepteert.
 6. **Crashfix Navigatie + dealer zoeken**: de oude universal clone-APK had `resources.arsc` nog op package `com.bosch.ebike.onebikeapp` terwijl het manifest `com.meneerkrabs.ebikepatch` was. Mapbox zoekt `mapbox_access_token` op via package-naam, kreeg een lege token en wierp `MapboxConfigurationException` bij het maken van een `MapView` (Navigatie-tab en dealerkaart). De nieuwe buildeerst de originele splits mergen (APKEditor), dan met apktool decoderen/renamen/rebouwen, zodat `resources.arsc` gelijk is aan het manifest. Op de Android 15 arm64-emulator geverifieerd: geen "Access token is still empty" en geen `MapboxConfigurationException` meer.
+
+## Aanvullingen in r6 (v8, mediaservice + weergave-instellingen)
+
+- **`FlowMediaService`** (`classes7.dex`): NotificationListenerService die Google Maps/Organic Maps/OsmAnd-navigatiemeldingen parseert naar navigatie-advies (`P200_TEXT` mode 1, wissen bij verwijderen) en Spotify/YouTube-sessies uitleest via `MediaSessionManager`/`MediaController` (titel, artiest, playstatus) en als `FeatureStreamingAlert` naar de Purion 200 stuurt (`P200_ALERT`, korte label Spotify/YouTube, 60-byte tekst, time-out). Navigatie-tekstvelden worden verzameld zoals in AAIdrive's `NotificationParser.navigationLines()` (`EXTRA_TITLE`, `EXTRA_TITLE_BIG`, `EXTRA_TEXT`, `EXTRA_BIG_TEXT`, `EXTRA_TEXT_LINES`, `EXTRA_SUB_TEXT`, `EXTRA_SUMMARY_TEXT`, `EXTRA_INFO_TEXT`), ontdubbeld en aan pakket plus `CATEGORY_NAVIGATION` herkend.
+- **Mediabeheer**: primaire/secundaire alertknoppen (Play/Pause, Volgende) en een hook in `BhuAlertResponseRegistrar$provider$1.onWrite` die `FeatureStreamingAlertResponse` (16515) afvangt en voor onze alert-id's een `MEDIA_CMD`-broadcast (`playpause`/`next`/`timeout`) stuurt. `MEDIA_CMD` wordt afgehandeld via `FlowMediaService` (MediaController TransportControls, fallback mediakeys). Testactie `com.bosch.ebike.P200_FAKE_RESPONSE` simuleert een knopdruk.
+- **Picker-UI**: sectie **"Weergave (Spotify / YouTube / navigatie)"** met schakelaars `media_enabled`/`nav_enabled` en `media_timeout` in SharedPreferences `p200_display_prefs`, plus testknoppen voor Spotify-melding, YouTube-melding, navigatie (`120 m rechtsaf`), play/pause en volgende.
+- **Oude NavNotificationListener**-manifestentry verwijderd zodat navigatie niet dubbel gestuurd wordt; de nieuwe `FlowMediaService` neemt dit over (manifest-entry met `BIND_NOTIFICATION_LISTENER_SERVICE`, exported).
+- **AAIdrive-inspiratie**: zie `docs/aaidrive-inspiration.md`.
+- Emulator: listener gekoppeld, picker toont de nieuwe sectie, `MEDIA_CMD`/`ALERT_RESPONSE`/`MEDIA_CMD_SENT` en `ALERT_SHOW btn1=Play/Pause btn2=Volgende` in logcat, geen crashes. Nog niet op de fiets getest: echte BLE-weergave, echte Spotify/YouTube/Maps-meldingen, fysieke 16515-knopdruk en same-package runtime.
 
 ## Aanvullingen in r3 t/m r5 (Purion 200 PoC)
 
