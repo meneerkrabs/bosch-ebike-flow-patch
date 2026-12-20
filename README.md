@@ -4,14 +4,14 @@ Gemodde single APK van Bosch eBike Flow 1.39.2 (com.bosch.ebike.onebikeapp, vers
 
 ## Release
 
-Laatste release: **v1.39.2-r6** (zie Releases).
+Laatste release: **v1.39.2-r7** (zie Releases).
 
 | Asset | Package | Grootte | SHA-256 |
 |---|---|---|---|
-| `poc-v8-clone.apk` | `com.meneerkrabs.ebikepatch` | 99.538.016 | `011f1492d56fce476a8baf804ab3d07618fb729cdf1f260dee3ed65cf8f3769c` |
-| `poc-v8-samepackage.apk` | `com.bosch.ebike.onebikeapp` | 99.521.632 | `9d0400c552fb5fe86d1e1f8e3571a6c3d57f8ce05fc401820b5acb070be44494` |
+| `poc-v9-clone.apk` | `com.meneerkrabs.ebikepatch` | 99.538.016 | `d0281217888fd9419fad6499b99c9aa26cde9c39df029b8018681ee3665da104` |
+| `poc-v9-samepackage.apk` | `com.bosch.ebike.onebikeapp` | 99.521.632 | `5f02a818e548a1a2b9479646a0f27e00af9abf550ecd0c7cee9a506ddaf57982` |
 
-Oudere releases: r2 (`flowplus-*-v2.apk`), r3 (`poc-v3-full-*.apk`), r4 (`poc-v5-*.apk`), r5 (`poc-v7-*.apk`).
+Oudere releases: r2 (`flowplus-*-v2.apk`), r3 (`poc-v3-full-*.apk`), r4 (`poc-v5-*.apk`), r5 (`poc-v7-*.apk`), r6 (`poc-v8-*.apk`).
 
 Installeren: `adb install <apk>` of het bestand op de telefoon openen.
 
@@ -23,6 +23,11 @@ Installeren: `adb install <apk>` of het bestand op de telefoon openen.
 4. **Privacy**: Adjust SDK niet geïnitialiseerd en gedeactiveerd, Firebase Analytics/Crashlytics/Performance en screen-tracking uit (ook na consent), Mapbox turnstile/performance-telemetrie uit, productielogloglevel `WARN`.
 5. **Displayconfiguratie**: de wettelijke restrictie "snelheid en vermogensindicatie op minstens één scherm" is verwijderd door `androidx.tracing.Trace.getTotalNbrSpeedSnailTiles` altijd 3 te laten teruggeven; de laatste SpeedSnail-tegel/scherm kan nu worden gewijzigd of verwijderd en de SaveRestricted/DeleteRestricted-dialogen verschijnen niet meer. Niet op de fiets getest of de displayfirmware zo'n configuratie accepteert.
 6. **Crashfix Navigatie + dealer zoeken**: de oude universal clone-APK had `resources.arsc` nog op package `com.bosch.ebike.onebikeapp` terwijl het manifest `com.meneerkrabs.ebikepatch` was. Mapbox zoekt `mapbox_access_token` op via package-naam, kreeg een lege token en wierp `MapboxConfigurationException` bij het maken van een `MapView` (Navigatie-tab en dealerkaart). De nieuwe buildeerst de originele splits mergen (APKEditor), dan met apktool decoderen/renamen/rebouwen, zodat `resources.arsc` gelijk is aan het manifest. Op de Android 15 arm64-emulator geverifieerd: geen "Access token is still empty" en geen `MapboxConfigurationException` meer.
+
+## Aanpassing in r7 (v9)
+
+- De rij **"Flow geluiden"** staat niet meer onder Profiel → "Service & contact", maar in het nieuwe eBike-instellingenscherm onder de sectie **"Aanpassing"** (`CustomizationSection` in `smali/coil/util/-FileSystems.smali`); de oude ProfileScreenKt-injectie is verwijderd. Flow → Instellingen (eBike-instellingen) → Aanpassing → "Flow geluiden".
+- Verder identiek aan r6 (FlowMediaService, Spotify/YouTube/navigatie, alertknoppen, picker, profielvrij).
 
 ## Aanvullingen in r6 (v8, mediaservice + weergave-instellingen)
 
