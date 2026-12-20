@@ -4,14 +4,14 @@ Gemodde single APK van Bosch eBike Flow 1.39.2 (com.bosch.ebike.onebikeapp, vers
 
 ## Release
 
-Laatste release: **v1.39.2-r9** (zie Releases).
+Laatste release: **v1.39.2-r10** (zie Releases).
 
 | Asset | Package | Grootte | SHA-256 |
 |---|---|---|---|
-| `poc-v11-clone.apk` | `com.meneerkrabs.ebikepatch` | 99.587.226 | `ff7451e9495ebc9dfb9f991f4c2b441fd4d9f5b0d6682eb5544c00e0e5155260` |
-| `poc-v11-samepackage.apk` | `com.bosch.ebike.onebikeapp` | 99.587.226 | `43cef46341c249a6aa207e32adb8ccc4735f31091e6487a58374800e90c40139` |
+| `poc-v12-clone.apk` | `com.meneerkrabs.ebikepatch` | 99.603.668 | `6b3635bfe306ec983a634b35be969660f878efbbd2a690503831cb0ed2f6257e` |
+| `poc-v12-samepackage.apk` | `com.bosch.ebike.onebikeapp` | 99.603.668 | `b650c5fa3e59a0a9444dcdc89dc2cd7e39dc15931bb8e3c2c5e21c1dc39eb90f` |
 
-Oudere releases: r2 (`flowplus-*-v2.apk`), r3 (`poc-v3-full-*.apk`), r4 (`poc-v5-*.apk`), r5 (`poc-v7-*.apk`), r6 (`poc-v8-*.apk`), r7 (`poc-v9-*.apk`), r8 (`poc-v10-*.apk`).
+Oudere releases: r2 (`flowplus-*-v2.apk`), r3 (`poc-v3-full-*.apk`), r4 (`poc-v5-*.apk`), r5 (`poc-v7-*.apk`), r6 (`poc-v8-*.apk`), r7 (`poc-v9-*.apk`), r8 (`poc-v10-*.apk`), r9 (`poc-v11-*.apk`).
 
 Installeren: `adb install <apk>` of het bestand op de telefoon openen.
 
@@ -23,6 +23,11 @@ Installeren: `adb install <apk>` of het bestand op de telefoon openen.
 4. **Privacy**: Adjust SDK niet geïnitialiseerd en gedeactiveerd, Firebase Analytics/Crashlytics/Performance en screen-tracking uit (ook na consent), Mapbox turnstile/performance-telemetrie uit, productielogloglevel `WARN`.
 5. **Displayconfiguratie**: de wettelijke restrictie "snelheid en vermogensindicatie op minstens één scherm" is verwijderd door `androidx.tracing.Trace.getTotalNbrSpeedSnailTiles` altijd 3 te laten teruggeven; de laatste SpeedSnail-tegel/scherm kan nu worden gewijzigd of verwijderd en de SaveRestricted/DeleteRestricted-dialogen verschijnen niet meer. Niet op de fiets getest of de displayfirmware zo'n configuratie accepteert.
 6. **Crashfix Navigatie + dealer zoeken**: de oude universal clone-APK had `resources.arsc` nog op package `com.bosch.ebike.onebikeapp` terwijl het manifest `com.meneerkrabs.ebikepatch` was. Mapbox zoekt `mapbox_access_token` op via package-naam, kreeg een lege token en wierp `MapboxConfigurationException` bij het maken van een `MapView` (Navigatie-tab en dealerkaart). De nieuwe buildeerst de originele splits mergen (APKEditor), dan met apktool decoderen/renamen/rebouwen, zodat `resources.arsc` gelijk is aan het manifest. Op de Android 15 arm64-emulator geverifieerd: geen "Access token is still empty" en geen `MapboxConfigurationException` meer.
+
+## Aanvullingen in r10 (v12: firmware-downloadscherm)
+
+- **Firmware downloaden** (`com.meneerkrabs.ebikepatch.firmware.FirmwareDownloadActivity`, extra `classes9.dex`, eigen launcher-icoon "Firmware downloaden"): gebruikt de bestaande Flow-login en het gekoppelde fietsprofiel om `POST /bikes/{bikeId}/update-sets` aan te roepen, toont per update-set de firmware- en bootloader-entries (productCode, partNumber, versie, grootte, hash, release-opmerkingen, download-URL) en heeft per entry `Download` (opslaan in de app-map, `Accept: application/octet-stream`) en `Kopieer URL`. Zonder login/gekoppelde fiets toont het scherm een duidelijke melding; op de emulator geverifieerd: activity start zonder crash en toont "Firmware downloaden", "Zoek updates", "Terug" en de melding "Geen fiets gevonden: koppel eerst een fiets in de Flow-app.".
+- Met een ingelogde Flow-account haalt het scherm de Purion 200 (BRC3800) firmware-URL's op zodra de backend een update-set voor de fiets uitgeeft.
 
 ## Aanvullingen in r9 (v11: rechtenpaneel + async emulator-CI)
 
