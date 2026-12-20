@@ -1,0 +1,7 @@
+ci/mockapps/build/
+ci/mockapps/debug.keystore
+ci/mockmsg/build/
+ci/mockmsg/debug.keystore
+ci/mockmsg/mock-*.apk
+ci/mockmsg/mock-*.apk.idsig
+ci-artifacts/

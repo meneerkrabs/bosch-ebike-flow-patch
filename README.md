@@ -4,14 +4,14 @@ Gemodde single APK van Bosch eBike Flow 1.39.2 (com.bosch.ebike.onebikeapp, vers
 
 ## Release
 
-Laatste release: **v1.39.2-r8** (zie Releases).
+Laatste release: **v1.39.2-r9** (zie Releases).
 
 | Asset | Package | Grootte | SHA-256 |
 |---|---|---|---|
-| `poc-v10-clone.apk` | `com.meneerkrabs.ebikepatch` | 99.587.226 | `cdeba0cfa193c52c2501f2d3bd0e4a48a65a61d5cfda9c48b90ca60903d7c532` |
-| `poc-v10-samepackage.apk` | `com.bosch.ebike.onebikeapp` | 99.587.226 | `3c47ea152959805b016366e00487f56c0bfc78b4c2950f2403dd3aa4a9ce5657` |
+| `poc-v11-clone.apk` | `com.meneerkrabs.ebikepatch` | 99.587.226 | `ff7451e9495ebc9dfb9f991f4c2b441fd4d9f5b0d6682eb5544c00e0e5155260` |
+| `poc-v11-samepackage.apk` | `com.bosch.ebike.onebikeapp` | 99.587.226 | `43cef46341c249a6aa207e32adb8ccc4735f31091e6487a58374800e90c40139` |
 
-Oudere releases: r2 (`flowplus-*-v2.apk`), r3 (`poc-v3-full-*.apk`), r4 (`poc-v5-*.apk`), r5 (`poc-v7-*.apk`), r6 (`poc-v8-*.apk`), r7 (`poc-v9-*.apk`).
+Oudere releases: r2 (`flowplus-*-v2.apk`), r3 (`poc-v3-full-*.apk`), r4 (`poc-v5-*.apk`), r5 (`poc-v7-*.apk`), r6 (`poc-v8-*.apk`), r7 (`poc-v9-*.apk`), r8 (`poc-v10-*.apk`).
 
 Installeren: `adb install <apk>` of het bestand op de telefoon openen.
 
@@ -23,6 +23,12 @@ Installeren: `adb install <apk>` of het bestand op de telefoon openen.
 4. **Privacy**: Adjust SDK niet geïnitialiseerd en gedeactiveerd, Firebase Analytics/Crashlytics/Performance en screen-tracking uit (ook na consent), Mapbox turnstile/performance-telemetrie uit, productielogloglevel `WARN`.
 5. **Displayconfiguratie**: de wettelijke restrictie "snelheid en vermogensindicatie op minstens één scherm" is verwijderd door `androidx.tracing.Trace.getTotalNbrSpeedSnailTiles` altijd 3 te laten teruggeven; de laatste SpeedSnail-tegel/scherm kan nu worden gewijzigd of verwijderd en de SaveRestricted/DeleteRestricted-dialogen verschijnen niet meer. Niet op de fiets getest of de displayfirmware zo'n configuratie accepteert.
 6. **Crashfix Navigatie + dealer zoeken**: de oude universal clone-APK had `resources.arsc` nog op package `com.bosch.ebike.onebikeapp` terwijl het manifest `com.meneerkrabs.ebikepatch` was. Mapbox zoekt `mapbox_access_token` op via package-naam, kreeg een lege token en wierp `MapboxConfigurationException` bij het maken van een `MapView` (Navigatie-tab en dealerkaart). De nieuwe buildeerst de originele splits mergen (APKEditor), dan met apktool decoderen/renamen/rebouwen, zodat `resources.arsc` gelijk is aan het manifest. Op de Android 15 arm64-emulator geverifieerd: geen "Access token is still empty" en geen `MapboxConfigurationException` meer.
+
+## Aanvullingen in r9 (v11: rechtenpaneel + async emulator-CI)
+
+- **Rechtenpaneel** bovenaan de picker: statusregels voor `Meldingen-toegang`, `POST_NOTIFICATIONS`, `BLUETOOTH_SCAN`, `BLUETOOTH_CONNECT`, `ACCESS_FINE_LOCATION`, `ACCESS_BACKGROUND_LOCATION` en `CAMERA`, met OK/ONTBREEKT; rode waarschuwing als meldingen-toegang ontbreekt; knoppen `Open Meldingen-toegang`, `Open App-info (Beperkte instellingen)`, `Vraag rechten aan` en `Herlaad status`. Media-testacties (Spotify/YouTube, play/pause, volgende) worden geblokkeerd tot meldingen-toegang aanwezig is. Op de emulator geverifieerd: status flipt naar ONTBREEKT na `disallow_listener` en terug naar OK na `allow_listener`.
+- **Async emulator-CI** (los van release): `.github/workflows/emulator-ci.yml` met `workflow_dispatch` (`release_tag`, `asset_name`), wekelijkse cron en push op `ci/**`; macOS-14 arm64-runner met Android 15 AOSP-emulator; downloadt een release-APK, bouwt de mock-apps (Organic Maps, Google Maps, Spotify, YouTube, WhatsApp, Signal) en draait `ci/emulator_ci.sh` met 58 assertions over UI-secties, navigatie, media, berichten, Negative-listener-test, fake button, spellen, dashboard, Teletekst en morse. Logs en uiautomator-dumps gaan als artifact omhoog.
+- Lokaal is `ci/emulator_ci.sh` tegen `poc-v11-clone.apk` op de emulator gedraaid: exit 0, 58 PASS, 0 FAIL (Maps/YouTube-mocks overgeslagen omdat die systeempackages in het Play-image staan; de CI gebruikt AOSP waar ze wel installeren).
 
 ## Aanvullingen in r8 (v10: spellen, teletekst, morse, dashboard, Signal/WhatsApp, Home Assistant)
 

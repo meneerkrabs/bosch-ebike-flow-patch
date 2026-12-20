@@ -1,0 +1,8 @@
+ci-artifacts/
+ci/mockapps/build/
+ci/mockmsg/build/
+ci/mockmsg/*.apk
+ci/mockmsg/*.idsig
+ci/mockapps/debug.keystore
+ci/mockmsg/debug.keystore
+.DS_Store
