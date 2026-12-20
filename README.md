@@ -16,6 +16,17 @@ Installeren:
 
 Bij de clone-variant blijft de Play-versie in de persoonlijke profielomgeving staan; de patch is een aparte app met naam "Flow+ Patch" in de launcher.
 
+## Losse universele APK's (gemerged uit de splits)
+
+Ook als gewone single APK te installeren (APKEditor 1.4.9 merge van base + arm64 + xxxhdpi, daarna opnieuw uitgelijnd en gesigneerd), in dezelfde release:
+
+| Bestand | Package | Grootte | SHA-256 |
+|---|---|---|---|
+| `flowplus-clone-universal.apk` (lokaal: `Bosch-eBike-Flow-1.39.2-flowplus-clone.apk`) | `com.meneerkrabs.ebikepatch` | 99.489.565 | `2544079ea865e82dee8feffe0a7fad69816ac22de9a7e3fbf970d2edbd33b591` |
+| `flowplus-samepackage-universal.apk` (lokaal: `Bosch-eBike-Flow-1.39.2-flowplus-samepackage.apk`) | `com.bosch.ebike.onebikeapp` | 99.489.565 | `9671d403f940a4e56dfa85974e0ed72c000ed8d2119642438beaac7d70145ccd` |
+
+Bevat alle 8 arm64-v8a libs en de xxxhdpi-resources; `aapt2 dump badging` toont geen split-attributen meer, `zipalign -c -p 4` en `apksigner verify` zijn akkoord.
+
 ## Wat de patch doet
 
 Er zit precies een smali-wijziging in (`patches/flowplus-smali.diff`), in de gemergede lambdaklasse `com.bosch.ebike.subscription.services.internal.DefaultGetAvailableOffers$invoke$1$3`, case 19 van `emit` (de mapper van `DefaultSubscriptionLocalSource.isSubscribed`):
